@@ -1,0 +1,3 @@
+prd/*.sh text eol=lf
+prd/*.yml text eol=lf
+prd/*.md text eol=lf
