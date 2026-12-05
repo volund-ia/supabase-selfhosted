@@ -97,13 +97,17 @@ DEPLOY_KEY=${DEPLOY_KEY}
 PROD_DEPLOYER_URL=https://${DOMINIO}/api/deploy
 PROD_DEPLOYER_API_KEY=${DEPLOY_KEY}
 
-# ===== INTEGRACOES (clonar de HML numa etapa posterior) =====
-# GOVBR_CLIENT_ID=
-# GOVBR_CLIENT_SECRET=
-# GOVBR_ENVIRONMENT=
-# GOVBR_ALLOWED_REDIRECT_URIS=
-# ITI_CLIENT_ID= / ITI_CLIENT_SECRET= / ITI_REDIRECT_URI= / ITI_ENVIRONMENT=
-# GRAPH_* (e-mail M365) / CEP_* / SEFAZ_DARE_*
+# ===== INTEGRACOES (vazias por ora; clonar de HML numa etapa posterior) =====
+GOVBR_CLIENT_ID=
+GOVBR_CLIENT_SECRET=
+GOVBR_ENVIRONMENT=
+GOVBR_ALLOWED_REDIRECT_URIS=
+CEP_API_BASE=
+CEP_TOKEN_URL=
+CEP_SCOPE=
+CEP_CLIENT_ID=
+CEP_CLIENT_SECRET=
+# ITI_* / GRAPH_* (e-mail M365) / SEFAZ_DARE_* entram junto na etapa de integracoes
 ENV
 
 # ── kong.yml a partir do modelo canonico (storage SEM key-auth), chaves substituidas ──
@@ -116,7 +120,13 @@ if grep -q '\${SUPABASE_' "$KONG_DEST"; then
   echo "ERRO: sobrou placeholder \${SUPABASE_...} no kong.yml gerado" >&2; exit 1
 fi
 
+# ── nginx.conf (dominio PRD, cert em /etc/nginx/ssl, roteamento /api/ igual HML) ──
+mkdir -p volumes/nginx
+[ -f volumes/nginx/nginx.conf ] && cp -p volumes/nginx/nginx.conf "volumes/nginx/nginx.conf.bak-$(date +%Y%m%d%H%M%S)"
+cp prd/nginx.conf volumes/nginx/nginx.conf
+
 echo "STAGE_CORE_OK"
-echo "  .env      -> escrito (modo 600; POSTGRES_PASSWORD via PGPASS; integracoes vazias)"
-echo "  kong.yml  -> gerado do modelo (storage-v1 sem key-auth; chaves substituidas)"
+echo "  .env       -> escrito (modo 600; POSTGRES_PASSWORD via PGPASS; integracoes vazias)"
+echo "  kong.yml   -> gerado do modelo (storage-v1 sem key-auth; chaves substituidas)"
+echo "  nginx.conf -> instalado (dominio portaltll; cert esperado em cert/fullchain.crt + cert/server.key)"
 echo "Nenhum segredo foi impresso. Proximo: PGPASS exportado + bash prd/init-db.sh"

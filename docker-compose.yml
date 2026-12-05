@@ -238,6 +238,8 @@ services:
   functions:
     image: ghcr.io/supabase/edge-runtime:v1.73.7
     container_name: supabase-functions
+    env_file:
+      - ./.env
     restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET}
@@ -246,6 +248,21 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_DB_URL: postgres://supabase_admin:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
       VERIFY_JWT: ${VERIFY_JWT:-false}
+      GOVBR_CLIENT_ID: ${GOVBR_CLIENT_ID:-}
+      GOVBR_CLIENT_SECRET: ${GOVBR_CLIENT_SECRET:-}
+      GOVBR_ENVIRONMENT: ${GOVBR_ENVIRONMENT:-}
+      GOVBR_ALLOWED_REDIRECT_URIS: ${GOVBR_ALLOWED_REDIRECT_URIS:-}
+      CEP_API_BASE: ${CEP_API_BASE:-}
+      CEP_TOKEN_URL: ${CEP_TOKEN_URL:-}
+      CEP_SCOPE: ${CEP_SCOPE:-}
+      CEP_CLIENT_ID: ${CEP_CLIENT_ID:-}
+      CEP_CLIENT_SECRET: ${CEP_CLIENT_SECRET:-}
+      CRC_CLIENT_ID: ${GOVBR_CLIENT_ID:-}
+      CRC_CLIENT_SECRET: ${GOVBR_CLIENT_SECRET:-}
+      REDESIM_CLIENT_ID: ${GOVBR_CLIENT_ID:-}
+      REDESIM_CLIENT_SECRET: ${GOVBR_CLIENT_SECRET:-}
+      REGISTROS_CLIENT_ID: ${GOVBR_CLIENT_ID:-}
+      REGISTROS_CLIENT_SECRET: ${GOVBR_CLIENT_SECRET:-}
     volumes:
       - ./volumes/functions:/home/deno/functions:ro
     command:
@@ -275,7 +292,7 @@ services:
     volumes:
       - ./volumes/functions:/home/deno/functions
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./.env:/supabase-host/.env
+      - ./:/supabase-host
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
